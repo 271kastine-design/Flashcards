@@ -14,6 +14,32 @@ public class FlashCard
 {
     public static void main(String[] args) throws IOException 
     {
+        Scanner start = new Scanner(System.in);
+        boolean cont = true;
+        while(cont){
+            String ans;
+            do{
+                System.out.println("Welcome to the main menu!");
+                System.out.println("Type (p) for practice and type (q) for quiz");
+                System.out.println("If you'd like to quit type (done)");
+
+                ans = start.nextLine();
+                if(!ans.equals("p") && !ans.equals("q") && !ans.equals("done")){
+                    System.out.println("Invalid response! Please type p, q, or done.");
+                }
+            }while(!ans.equals("p") && !ans.equals("q") && !ans.equals("done"));
+
+            if(ans.equals("done")){
+                cont = false;
+            }else if(ans.equals("p")){
+
+            }else if(ans.equals("q")){
+
+            }
+        }
+        //here
+    }
+    public void Option1(){
         // Create your map, you can assume it will always be <String, String>
         Map<String, String> map = new HashMap<>();
         Scanner scan = new Scanner(System.in);
