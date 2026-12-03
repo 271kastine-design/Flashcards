@@ -1,9 +1,14 @@
+import java.io.BufferedWriter;
 import java.io.FileReader;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardOpenOption;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Scanner;
-import java.io.PrintWriter;
 
 public class FlashCard
 {
@@ -32,15 +37,12 @@ public class FlashCard
             }
         }
         // Set up file reading
-        PrintWriter printer;
         String fileName;   
         if(n){
             fileName = "data/numbers.txt";
-            printer = new PrintWriter("data/numbers.txt");
         }
         else{
             fileName = "data/periodic.txt";
-            printer = new PrintWriter("data/periodic.txt");
         }
         FileReader fin = new FileReader(fileName);
         Scanner info = new Scanner(fin);
@@ -90,11 +92,40 @@ public class FlashCard
             }
             else{
                 System.out.println("No information avaliable");
+                System.out.println("Would you like to add flashcard? (type y for yes type other for no)");
+                String ans = scan.nextLine();
+                if(ans.equals("y")){
+                    System.out.println("Enter the meaning for " + input + ":");
+                    String meaning = scan.nextLine().trim();
+                    appendFlashcard(fileName, input, meaning);
+                    map.put(input, meaning);
+                    System.out.println("Flashcard saved.");
+                }
+
             }
         }
         // Interact with user, getting keys and displaying value
         scan.close();
         info.close();
-        printer.close();
+    }
+    //CoPilot assisted this part of code
+    private static void appendFlashcard(String fileName, String key, String value) throws IOException
+    {
+        Path path = Paths.get(fileName);
+        if(Files.exists(path) && Files.size(path) > 0){
+            byte[] contents = Files.readAllBytes(path);
+            byte lastByte = contents[contents.length - 1];
+            if(lastByte != '\n' && lastByte != '\r'){
+                Files.write(path, System.lineSeparator().getBytes(StandardCharsets.UTF_8), StandardOpenOption.APPEND);
+            }
+        }
+
+        try(BufferedWriter writer = Files.newBufferedWriter(
+                path, StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND)){
+            writer.write(key);
+            writer.write("#");
+            writer.write(value);
+            writer.newLine();
+        }
     }
 } 
