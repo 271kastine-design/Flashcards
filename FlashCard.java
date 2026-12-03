@@ -32,12 +32,15 @@ public class FlashCard
             }
         }
         // Set up file reading
+        PrintWriter printer;
         String fileName;   
         if(n){
             fileName = "data/numbers.txt";
+            printer = new PrintWriter("data/numbers.txt");
         }
         else{
             fileName = "data/periodic.txt";
+            printer = new PrintWriter("data/periodic.txt");
         }
         FileReader fin = new FileReader(fileName);
         Scanner info = new Scanner(fin);
@@ -92,5 +95,6 @@ public class FlashCard
         // Interact with user, getting keys and displaying value
         scan.close();
         info.close();
+        printer.close();
     }
 } 
