@@ -6,15 +6,20 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
 
 public class FlashCard
 {
+    private static final Scanner INPUT = new Scanner(System.in);
+
     public static void main(String[] args) throws IOException 
     {
-        Scanner start = new Scanner(System.in);
+        FlashCard f = new FlashCard();
         boolean cont = true;
         while(cont){
             String ans;
@@ -23,7 +28,7 @@ public class FlashCard
                 System.out.println("Type (p) for practice and type (q) for quiz");
                 System.out.println("If you'd like to quit type (done)");
 
-                ans = start.nextLine();
+                ans = INPUT.nextLine();
                 if(!ans.equals("p") && !ans.equals("q") && !ans.equals("done")){
                     System.out.println("Invalid response! Please type p, q, or done.");
                 }
@@ -32,17 +37,17 @@ public class FlashCard
             if(ans.equals("done")){
                 cont = false;
             }else if(ans.equals("p")){
-
+                f.Option1();
             }else if(ans.equals("q")){
-
+                f.Option2();
             }
         }
         //here
     }
-    public void Option1(){
+    public void Option1() throws IOException{
         // Create your map, you can assume it will always be <String, String>
         Map<String, String> map = new HashMap<>();
-        Scanner scan = new Scanner(System.in);
+        Scanner scan = INPUT;
         boolean cont = true;
         boolean t = true;
         boolean n = false;
@@ -131,8 +136,68 @@ public class FlashCard
             }
         }
         // Interact with user, getting keys and displaying value
-        scan.close();
         info.close();
+    }
+    public void Option2() throws IOException{
+        Map<String, String> map = new HashMap<>();
+        Scanner scan = INPUT;
+        boolean n;
+        while(true){
+            System.out.println("Study Numbers (n) or Periodic elements (p) or quit (q)");
+            String ans = scan.nextLine();
+            if(ans.equals("n")){
+                n = true;
+                break;
+            }
+            else if(ans.equals("p")){
+                n = false;
+                break;
+            }
+            else if(ans.equals("q")){
+                return;
+            }else{
+                System.out.println("Please type n, p, or q.");
+            }
+        }
+
+        String fileName;
+        if(n){
+            fileName = "data/numbers.txt";
+        }else{
+            fileName = "data/periodic.txt";
+        }
+        List<String> lines = Files.readAllLines(Paths.get(fileName), StandardCharsets.UTF_8);
+        // The first line describes the columns; the remaining lines are cards.
+        for(int i = 1; i < lines.size(); i++){
+            String[] parts = lines.get(i).split("#", 2);
+            if(parts.length == 2 && !parts[0].trim().isEmpty()){
+                map.put(parts[0].trim(), parts[1].trim());
+            }
+        }
+
+        List<String> questions = new ArrayList<>(map.keySet());
+        Collections.shuffle(questions);
+        int questionCount = Math.min(10, questions.size());
+        if(questionCount == 0){
+            System.out.println("There are no flashcards available for this quiz.");
+            return;
+        }
+
+        int correct = 0;
+        int incorrect = 0;
+        for(int i = 0; i < questionCount; i++){
+            String key = questions.get(i);
+            System.out.println("What is the answer for " + key + "?");
+            String answer = scan.nextLine().trim();
+            if(answer.equalsIgnoreCase(map.get(key))){
+                correct++;
+                System.out.println("Correct!");
+            }else{
+                incorrect++;
+                System.out.println("Incorrect. The correct answer is " + map.get(key) + ".");
+            }
+        }
+        System.out.println("Quiz complete! Correct: " + correct + ", incorrect: " + incorrect + ".");
     }
     //CoPilot assisted this part of code
     private static void appendFlashcard(String fileName, String key, String value) throws IOException
